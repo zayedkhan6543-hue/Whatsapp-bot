@@ -36,6 +36,28 @@ function replyFor(text) {
 }
 // ---------------------------------------------
 
+const PRIVACY_HTML = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy Policy – Tech Colosseum WhatsApp Assistant</title>
+<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.6;color:#222}h1{font-size:1.6rem}h2{font-size:1.15rem;margin-top:1.6em}</style>
+</head><body>
+<h1>Privacy Policy</h1>
+<p><em>Last updated: November 29, 2026</em></p>
+<p>This policy explains how Tech Colosseum ("we", "us") handles information when you chat with our WhatsApp assistant.</p>
+<h2>Information we receive</h2>
+<p>When you message us on WhatsApp, we receive your WhatsApp phone number, your WhatsApp profile name, and the content of the messages you send to us.</p>
+<h2>How we use it</h2>
+<p>We use this information only to read and reply to your messages and to provide the information or service you ask for. We do not sell your information or use it for advertising.</p>
+<h2>Sharing</h2>
+<p>Messages are delivered through the WhatsApp Business Platform provided by Meta Platforms, Inc., and are processed on our hosting provider's servers. We do not share your information with anyone else except where required by law.</p>
+<h2>Retention</h2>
+<p>We keep messages only as long as needed to respond to you and to operate the service, after which they are deleted.</p>
+<h2>Your choices</h2>
+<p>You can stop messaging us at any time, and you can ask us to delete your information by sending "delete my data" to this WhatsApp number.</p>
+<h2>Contact</h2>
+<p>For questions about this policy, message us on the same WhatsApp number you used to chat with our assistant.</p>
+</body></html>`;
+
 async function sendText(to, body) {
   const res = await fetch(`${GRAPH}/${PHONE_NUMBER_ID}/messages`, {
     method: "POST",
@@ -66,6 +88,12 @@ function validSignature(raw, header) {
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
+
+  // Privacy policy (required by Meta to switch the app to Live)
+  if (url.pathname === "/privacy" && req.method === "GET") {
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    return res.end(PRIVACY_HTML);
+  }
 
   // Health check
   if (url.pathname === "/" && req.method === "GET") {
